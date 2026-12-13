@@ -6,14 +6,13 @@ Analysis of a real e-commerce transaction dataset (UCI Online Retail, ~540K rows
 **Data-handling note:** Product revenue excludes non-product entries such as postage, discounts and adjustments, identified by stock-code pattern. The raw data is kept unchanged, and queries apply the same stock-code filter; the first query runs without it, to show the misleading ranking.
 
 ## Key Findings
+## Key Findings
 - The largest apparent return loss (-£168K) was a single 80,995-unit order cancelled 12 minutes after purchase, not a customer-return pattern.
 - Ranking products by return rate can also mislead: for two of the highest-ranked products, reversals of earlier full orders produced most of the "returns".
-- Monthly revenue rose sharply from September to November 2011. The December drop reflects missing days (the data ends on 9 December), and revenue per day with sales is almost the same as November's.
-- November's spike was broad-based: the two largest orders made up only ~7.2% of the month's revenue.
-- Top customers split into frequent low-basket buyers and infrequent high-basket buyers, about 15% of revenue (about a quarter of rows) has no customer ID.
+- Monthly revenue rose sharply from September to November 2011, and the November spike was broad-based (the two largest orders were only ~7.2% of the month). The December drop reflects missing days, since the data ends on 9 December.
 - Revenue is concentrated on weekdays (Thursday strongest, Sunday weakest) and between 10:00 and 15:00, which is consistent with business buyers; the data has no Saturday rows.
-- Customer spend is highly skewed: the median customer spends about £646 but the average is about £1,901, so only about 21% of customers are above average.
-- The 909 customers above the average (about 21% of customers) account for about 75% of total spend among customers with an ID.
+- Customer spend is highly skewed: about 21% of customers (909 of 4,363 with an ID) account for about 75% of their total spend, and the median customer spends about £646 against an average of about £1,901.
+- About 15% of revenue (a quarter of rows) has no customer ID, so customer figures cover only the rest.
 
 ## Dataset
 UK-based online retailer, Dec 2010–Dec 2011. Each row is a line item in a customer order (invoice number, product, quantity, price, customer, country).
@@ -86,8 +85,10 @@ Across 4,363 customers with an ID, the median spend is about £646 but the avera
 1. Treat the two groups differently. Frequent buyers are best served with retention efforts such as reorder reminders or loyalty offers. High-value occasional buyers may be wholesale-type customers, so they may respond better to account management, bulk pricing or restock reminders. Check this before acting.
 2. Investigate why about 15% of revenue (a quarter of rows) has no customer ID. If it's guest checkout, consider an optional account step instead of a mandatory one, to avoid losing sales.
 3. Do not base customer budgets or offers on average spend alone. The average is about three times the median because a few very large customers pull it up, so report both, and design offers for the typical customer and the high-value group separately.
+4. Give all customers the same baseline service, and add extra retention effort (account management, reorder reminders, fast handling of issues) for the high-spending group, which is about 21% of customers and about 75% of spend. Track how much revenue comes from the top customers, because losing a few of them would cut revenue sharply.
 
-**Limitation:** Results describe the top customers by spend and exclude revenue with no customer ID, so they do not represent the whole customer base.
+
+**Limitation:** Results on top customers describe the highest spenders only, while the spend distribution covers all 4,363 customers with an ID. Revenue with no customer ID (about 15%) is excluded from both. Spend is measured over about one year, so the data cannot show whether today's top customers will keep ordering.
 
 
 ## Next steps
