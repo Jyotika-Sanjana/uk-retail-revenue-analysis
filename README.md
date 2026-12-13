@@ -12,6 +12,7 @@ Analysis of a real e-commerce transaction dataset (UCI Online Retail, ~540K rows
 - November's spike was broad-based: the two largest orders made up only ~7.2% of the month's revenue.
 - Top customers split into frequent low-basket buyers and infrequent high-basket buyers, about 15% of revenue (about a quarter of rows) has no customer ID.
 - Revenue is concentrated on weekdays (Thursday strongest, Sunday weakest) and between 10:00 and 15:00, which is consistent with business buyers; the data has no Saturday rows.
+- Customer spend is highly skewed: the median customer spends about £646 but the average is about £1,901, so only about 21% of customers are above average.
 
 ## Dataset
 UK-based online retailer, Dec 2010–Dec 2011. Each row is a line item in a customer order (invoice number, product, quantity, price, customer, country).
@@ -78,9 +79,12 @@ Rows without a customer ID average about £11 per line item versus about £20 fo
 
 I then calculated average order value as total spend ÷ number of distinct orders, not a plain `AVG()` on revenue, which would average per product line instead of per order. This showed that customers aren't valuable in the same way: some (e.g., Customer 12415, 24 orders, £5,151 average) are infrequent high-ticket buyers, while others (e.g., Customer 14911, 243 orders, £547 average) drive value through purchase frequency. This distinction matters for how a business would target retention versus acquisition for each group.
 
+Across 4,363 customers with an ID, the median spend is about £646 but the average is about £1,901, and only about 21% of customers spend more than the average. A small number of very large customers pull the average up, so the median describes a typical customer better.
+
 **Recommendation:**
 1. Treat the two groups differently. Frequent buyers are best served with retention efforts such as reorder reminders or loyalty offers. High-value occasional buyers may be wholesale-type customers, so they may respond better to account management, bulk pricing or restock reminders. Check this before acting.
 2. Investigate why about 15% of revenue (a quarter of rows) has no customer ID. If it's guest checkout, consider an optional account step instead of a mandatory one, to avoid losing sales.
+3. Do not base customer budgets or offers on average spend alone. The average is about three times the median because a few very large customers pull it up, so report both, and design offers for the typical customer and the high-value group separately.
 
 **Limitation:** Results describe the top customers by spend and exclude revenue with no customer ID, so they do not represent the whole customer base.
 
