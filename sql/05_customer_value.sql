@@ -99,6 +99,18 @@ HAVING  SUM("Quantity" * "UnitPrice")>(
   ) AS t)
 ORDER BY  "TotalSpend" DESC
 
+-- Same result as the subquery version above, written with a CTE (named step) for readability.
+-- "CustomerSpend" holds each customer's total spend; the final query keeps customers above the average.
+WITH "CustomerSpend" AS (
+  SELECT "CustomerID", SUM("Quantity" * "UnitPrice") AS "CustSpend"
+  FROM retail_project."OnlineRetailCSV"
+  WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+  GROUP BY "CustomerID"
+)
+SELECT "CustomerID", "CustSpend"
+FROM "CustomerSpend"
+WHERE "CustSpend" > (SELECT AVG("CustSpend") FROM "CustomerSpend")
+ORDER BY "CustSpend" DESC;
 
 -- Number of customers, average total spend and median total spend (customers with an ID only)
 SELECT
@@ -111,3 +123,19 @@ FROM (
   WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
   GROUP BY "CustomerID"
 ) AS t;
+
+-- Share of customers and share of total spend for customers above vs at or below the average spend.
+-- Built on the same CTE; customers with an ID only.
+WITH "CustomerSpend" AS (
+  SELECT "CustomerID", SUM("Quantity" * "UnitPrice") AS "CustSpend"
+  FROM retail_project."OnlineRetailCSV"
+  WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+  GROUP BY "CustomerID"
+)
+SELECT
+  CASE WHEN "CustSpend" > (SELECT AVG("CustSpend") FROM "CustomerSpend")
+       THEN 'Above average' ELSE 'At or below average' END AS "SpendGroup",
+  COUNT(*) AS "Customers",
+  ROUND(100.0 * SUM("CustSpend") / (SELECT SUM("CustSpend") FROM "CustomerSpend"), 1) AS "PctOfTotalSpend"
+FROM "CustomerSpend"
+GROUP BY "SpendGroup";
