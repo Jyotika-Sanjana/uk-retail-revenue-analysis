@@ -139,3 +139,34 @@ SELECT
   ROUND(100.0 * SUM("CustSpend") / (SELECT SUM("CustSpend") FROM "CustomerSpend"), 1) AS "PctOfTotalSpend"
 FROM "CustomerSpend"
 GROUP BY "SpendGroup";
+
+-- Customers whose total spend is above the average spend of customers in their own country.
+-- Correlated subquery: the inner average is recalculated for each customer's country.
+WITH "CustomerSpendCountry" AS(
+  SELECT "CustomerID","Country",SUM("Quantity"*"UnitPrice") AS "CustSpendCountry"
+  FROM retail_project."OnlineRetailCSV"
+  WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+  GROUP BY "CustomerID","Country"
+)
+
+SELECT cs."CustomerID",cs."Country",cs."CustSpendCountry"
+FROM "CustomerSpendCountry" AS cs
+WHERE cs."CustSpendCountry">(
+  SELECT AVG("CustSpendCountry")
+  FROM "CustomerSpendCountry" as cs2
+  WHERE cs."Country" = cs2."Country"
+  )
+ORDER BY cs."CustSpendCountry" DESC
+
+-- Number of customers and average total spend for the 10 countries with the most customers (customers with an ID only).
+WITH "CustomerSpend" AS (
+  SELECT "CustomerID", "Country", SUM("Quantity" * "UnitPrice") AS "CustSpend"
+  FROM retail_project."OnlineRetailCSV"
+  WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+  GROUP BY "CustomerID", "Country"
+)
+SELECT "Country", COUNT(*) AS "Customers", ROUND(AVG("CustSpend"), 0) AS "AvgSpend"
+FROM "CustomerSpend"
+GROUP BY "Country"
+ORDER BY "Customers" DESC
+LIMIT 10;
