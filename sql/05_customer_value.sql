@@ -98,3 +98,16 @@ HAVING  SUM("Quantity" * "UnitPrice")>(
     GROUP BY "CustomerID"
   ) AS t)
 ORDER BY  "TotalSpend" DESC
+
+
+-- Number of customers, average total spend and median total spend (customers with an ID only)
+SELECT
+  COUNT(*) AS "Customers",
+  AVG("CustSpend") AS "AvgSpend",
+  PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY "CustSpend") AS "MedianSpend"
+FROM (
+  SELECT "CustomerID", SUM("Quantity" * "UnitPrice") AS "CustSpend"
+  FROM retail_project."OnlineRetailCSV"
+  WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+  GROUP BY "CustomerID"
+) AS t;
