@@ -13,6 +13,7 @@ Analysis of a real e-commerce transaction dataset (UCI Online Retail, ~540K rows
 - Top customers split into frequent low-basket buyers and infrequent high-basket buyers, about 15% of revenue (about a quarter of rows) has no customer ID.
 - Revenue is concentrated on weekdays (Thursday strongest, Sunday weakest) and between 10:00 and 15:00, which is consistent with business buyers; the data has no Saturday rows.
 - Customer spend is highly skewed: the median customer spends about £646 but the average is about £1,901, so only about 21% of customers are above average.
+- The 909 customers above the average (about 21% of customers) account for about 75% of total spend among customers with an ID.
 
 ## Dataset
 UK-based online retailer, Dec 2010–Dec 2011. Each row is a line item in a customer order (invoice number, product, quantity, price, customer, country).
