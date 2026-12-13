@@ -80,3 +80,21 @@ SELECT
 FROM retail_project."OnlineRetailCSV"
 WHERE "StockCode" ~ '[0-9]'
 GROUP BY "NoID";
+
+
+-- Customers whose total spend is above the average customer's total spend.
+-- Inner query: total spend per customer; middle query: average of those totals; outer query: keeps customers above it.
+-- Rows without a CustomerID are excluded.
+SELECT "CustomerID",SUM("Quantity" * "UnitPrice") AS "TotalSpend"
+FROM retail_project."OnlineRetailCSV"
+WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+GROUP BY "CustomerID"
+HAVING  SUM("Quantity" * "UnitPrice")>(
+  SELECT AVG("CustSpend") 
+  FROM
+  (SELECT "CustomerID", SUM("Quantity" * "UnitPrice") AS "CustSpend"
+    FROM retail_project."OnlineRetailCSV"
+    WHERE "StockCode" ~ '[0-9]' AND "CustomerID" IS NOT NULL
+    GROUP BY "CustomerID"
+  ) AS t)
+ORDER BY  "TotalSpend" DESC
