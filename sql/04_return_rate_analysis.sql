@@ -209,3 +209,98 @@ FROM (
 ) AS t
 WHERE "Sold" IS NOT NULL
 GROUP BY "SalesBand";
+
+
+-- ===== Part 4: Finding reversal pairs with a self-join =====
+
+-- Self-join: match each large return (r) to a sale (s) of the same product, price and quantity with the sign flipped.
+-- Run for one product first (PANTRY CHOPPING BOARD) to check the method before widening it to all products.
+SELECT
+  r."InvoiceNo" AS "ReturnInvoice", r."InvoiceDate" AS "ReturnDate",
+  s."InvoiceNo" AS "SaleInvoice",   s."InvoiceDate" AS "SaleDate",
+  r."Quantity" AS "ReturnQty", s."Quantity" AS "SaleQty", r."UnitPrice"
+FROM retail_project."OnlineRetailCSV" r
+JOIN retail_project."OnlineRetailCSV" s
+  ON  s."StockCode" = r."StockCode"
+  AND s."Quantity"  = -r."Quantity"
+  AND s."UnitPrice" = r."UnitPrice"
+WHERE r."Description" = 'PANTRY CHOPPING BOARD'
+  AND r."StockCode" ~ '[0-9]'
+  AND r."Quantity" <= -100
+ORDER BY r."InvoiceDate";
+
+-- Same self-join for SET OF 3 BABUSHKA STACKING TINS: finds the 240-unit pair,
+-- where the credit note (13:27) is entered one minute before the sale (13:28).
+-- The join does not require the sale to come first, so it catches both orders.
+SELECT
+  r."InvoiceNo" AS "ReturnInvoice", r."InvoiceDate" AS "ReturnDate",
+  s."InvoiceNo" AS "SaleInvoice",   s."InvoiceDate" AS "SaleDate",
+  r."Quantity" AS "ReturnQty", s."Quantity" AS "SaleQty", r."UnitPrice"
+FROM retail_project."OnlineRetailCSV" r
+JOIN retail_project."OnlineRetailCSV" s
+  ON  s."StockCode" = r."StockCode"
+  AND s."Quantity"  = -r."Quantity"
+  AND s."UnitPrice" = r."UnitPrice"
+WHERE r."Description" = 'SET OF 3 BABUSHKA STACKING TINS'
+  AND r."StockCode" ~ '[0-9]'
+  AND r."Quantity" <= -100
+ORDER BY r."InvoiceDate";
+
+-- Self-join across all products: each large return (quantity <= -100) matched to every sale of the same
+-- product, price and quantity (sign flipped). Rows are candidate matches, not confirmed pairs:
+-- one return can match many sales.
+SELECT
+  r."Description",
+  r."InvoiceNo" AS "ReturnInvoice", r."InvoiceDate" AS "ReturnDate",
+  s."InvoiceNo" AS "SaleInvoice",   s."InvoiceDate" AS "SaleDate",
+  r."Quantity" AS "ReturnQty", s."Quantity" AS "SaleQty", r."UnitPrice"
+FROM retail_project."OnlineRetailCSV" r
+JOIN retail_project."OnlineRetailCSV" s
+  ON  s."StockCode" = r."StockCode"
+  AND s."Quantity"  = -r."Quantity"
+  AND s."UnitPrice" = r."UnitPrice"
+WHERE r."StockCode" ~ '[0-9]'
+  AND r."Quantity" <= -100
+ORDER BY r."Quantity";
+
+-- How many different return lines (invoice + product) sit behind the joined rows.
+-- 1771 joined rows come from 178 return lines, so each return matches about 10 sales on average.
+SELECT
+  COUNT(*) AS "JoinedRows",
+  COUNT(DISTINCT (r."InvoiceNo", r."StockCode")) AS "DistinctReturnLines"
+FROM retail_project."OnlineRetailCSV" r
+JOIN retail_project."OnlineRetailCSV" s
+  ON  s."StockCode" = r."StockCode"
+  AND s."Quantity"  = -r."Quantity"
+  AND s."UnitPrice" = r."UnitPrice"
+WHERE r."StockCode" ~ '[0-9]'
+  AND r."Quantity" <= -100;
+
+
+-- Same self-join, now also requiring the same CustomerID on the sale and the return.
+-- Joined rows fall from 1771 to 313 and distinct return lines from 178 to 159;
+-- rows with no CustomerID cannot match, so some returns drop out.
+
+SELECT
+  COUNT(*) AS "JoinedRows",
+  COUNT(DISTINCT (r."InvoiceNo", r."StockCode")) AS "DistinctReturnLines"
+FROM retail_project."OnlineRetailCSV" r
+JOIN retail_project."OnlineRetailCSV" s
+  ON  s."StockCode"  = r."StockCode"
+  AND s."Quantity"   = -r."Quantity"
+  AND s."UnitPrice"  = r."UnitPrice"
+  AND s."CustomerID" = r."CustomerID"
+WHERE r."StockCode" ~ '[0-9]'
+  AND r."Quantity" <= -100;
+
+
+-- Check of the three confirmed reversal pairs (chopping board 756 and 186 units, Babushka tins 240 units):
+-- in each pair the sale and the return have the same CustomerID.
+SELECT "InvoiceNo", "InvoiceDate", "Description", "Quantity", "CustomerID"
+FROM retail_project."OnlineRetailCSV"
+WHERE "StockCode" ~ '[0-9]'
+  AND (
+        ("Description" = 'PANTRY CHOPPING BOARD' AND ABS("Quantity") IN (756, 186))
+     OR ("Description" = 'SET OF 3 BABUSHKA STACKING TINS' AND ABS("Quantity") = 240)
+      )
+ORDER BY "Description", "InvoiceDate";
