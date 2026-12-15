@@ -92,7 +92,7 @@ Across 4,363 customers with an ID, the median spend is about £646 but the avera
 
 
 ## Next steps
-- Find reversal pairs automatically (match each return to an earlier sale of the same product, quantity and price) and re-run the return-rate ranking without them.
+- Find reversal pairs automatically: match each return to a sale of the same product, quantity and price (the sale can come before or after the return, since some credit notes are entered first) and re-run the return-rate ranking without them.
 - Check the other top-ranked products for the same pairs before calling any of them a problem product.
 
 ## Tools
